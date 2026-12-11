@@ -173,6 +173,7 @@ export function ExerciseModal({ exercise, onClose, accent, user, sessionMeta, ob
       weekLabel: sessionMeta?.weekLabel || new Date().toISOString().slice(0, 10),
       weekNumber: sessionMeta?.weekNumber || null,
       planStartDate: sessionMeta?.planStartDate || null,
+      routineId: sessionMeta?.routineId || null,
       objective,
       blockType,
       tipoRegistro,
@@ -881,6 +882,7 @@ export function PlayerSessionFullscreen({
             weekLabel: dayLabel,
             weekNumber: session.weekNumber || session.week || null,
             planStartDate: session.planStartDate || null,
+            routineId: session.routineId || null,
           }}
           onSwap={onSwapExercise}
           canSwap={canSwap}

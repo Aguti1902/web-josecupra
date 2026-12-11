@@ -2,9 +2,9 @@
  * Asignación de planes desde admin (individuales + club auto).
  * Persistencia local alineada con playerPlanStorage / coachSessionsStorage.
  */
-import { savePlayerPlan, loadPlayerPlan, normalizePlayerPlan, persistPlayerPlanRemote, clearPlayerPlan } from "./playerPlanStorage.js";
+import { savePlayerPlan, loadPlayerPlan, normalizePlayerPlan, persistPlayerPlanRemote, clearPlayerPlan, fetchPlayerPlanRaw } from "./playerPlanStorage.js";
+import { buildRoutine, mergeRoutine, activateRoutineOnPlan, addDaysISO } from "./planRoutines.js";
 import { buildFourWeekPlan, buildPlayerPlan } from "./playerPlanEngine.js";
-import { cycleEndDate } from "./planSwapLimits.js";
 import {
   questionnaireToCoachConfig,
   generateClubAutoWeekForCoach,
@@ -232,9 +232,36 @@ export async function fetchAssignableClubTargets() {
   }
 }
 
+/** Convierte una asignación antigua (sin rutinas) en rutina con fechas para no perderla. */
+function legacyRoutinesFrom(raw) {
+  if (!raw || Array.isArray(raw.routines)) return Array.isArray(raw?.routines) ? raw.routines : [];
+  if (raw.source !== "admin_manual" && !raw.assignment) return [];
+  const start = String(raw.assignment?.startDate || raw.startDate || "").slice(0, 10);
+  if (!start) return [];
+  const rawEnd = String(raw.assignment?.endDate || raw.endDate || "").slice(0, 10);
+  // Antes la fecha fin era «exclusiva» (día siguiente al último)
+  const end = rawEnd && rawEnd > start ? addDaysISO(rawEnd, -1) : addDaysISO(start, 27);
+  const routine = buildRoutine({
+    plan: raw,
+    startDate: start,
+    endDate: end,
+    label: "Rutina anterior",
+    assignedAt: raw.assignment?.assignedAt || null,
+  });
+  return routine ? [routine] : [];
+}
+
+/** Rutinas con fechas ya guardadas para un jugador (para mostrarlas al asignar). */
+export async function fetchPlayerRoutines(userId) {
+  const raw = await fetchPlayerPlanRaw(userId);
+  return legacyRoutinesFrom(raw);
+}
+
 /**
- * Asigna un plan individual generado a un usuario.
- * Normaliza a formato día-array y persiste en servidor + localStorage.
+ * Asigna una rutina individual a un jugador entre dos fechas.
+ * - Todas las semanas del periodo repiten los ejercicios elegidos.
+ * - Las rutinas de otros periodos se conservan sin cambios; si hay solape,
+ *   la anterior se acorta hasta el día antes de la nueva.
  * @returns {Promise<object>}
  */
 export async function assignPlanToPlayer({
@@ -244,12 +271,13 @@ export async function assignPlanToPlayer({
   startDate = null,
   endDate = null,
   cycles = 1,
+  label = "",
+  existingPlan = undefined,
 }) {
   if (!userId) throw new Error("userId requerido");
 
   let assigned = plan;
   if (!assigned && profile) {
-    const n = Math.max(1, Math.min(6, Number(cycles) || 1));
     const four = buildFourWeekPlan(profile);
     assigned = {
       weeks: four,
@@ -257,31 +285,6 @@ export async function assignPlanToPlayer({
       startDate: four.startDate,
       endDate: four.endDate,
     };
-    if (n > 1) {
-      const weeks = [];
-      for (let c = 0; c < n; c++) {
-        weeks.push(...(four || []).map((w, i) => ({
-          ...w,
-          week: c * (four.length || 4) + (w.week || i + 1),
-          cycle: c + 1,
-        })));
-      }
-      assigned = { ...assigned, weeks, cycles: n, multiCycle: true };
-    }
-  } else if (assigned && cycles > 1 && Array.isArray(assigned.weeks)) {
-    const n = Math.max(1, Math.min(6, Number(cycles) || 1));
-    if (n > 1 && (assigned.weeks.length || 0) <= 4) {
-      const base = assigned.weeks;
-      const weeks = [];
-      for (let c = 0; c < n; c++) {
-        weeks.push(...base.map((w, i) => ({
-          ...w,
-          week: c * 4 + (w.week || i + 1),
-          cycle: c + 1,
-        })));
-      }
-      assigned = { ...assigned, weeks, cycles: n, multiCycle: true };
-    }
   }
   if (!assigned) throw new Error("Plan o perfil requerido");
 
@@ -289,39 +292,46 @@ export async function assignPlanToPlayer({
     ? trainingProfileSnapshotFromAny(profile)
     : (assigned.profileSnapshot || null);
 
-  const start = startDate || assigned.startDate || new Date().toISOString().slice(0, 10);
+  const start = String(startDate || new Date().toISOString().slice(0, 10)).slice(0, 10);
+  const n = Math.max(1, Math.min(6, Number(cycles) || 1));
+  const end = String(endDate || addDaysISO(start, n * 28 - 1)).slice(0, 10);
+  if (end < start) throw new Error("La fecha de fin no puede ser anterior a la de inicio.");
+
+  const routine = buildRoutine({ plan: assigned, startDate: start, endDate: end, label });
+  if (!routine) throw new Error("La rutina no tiene sesiones.");
+
+  const previousRaw = existingPlan !== undefined ? existingPlan : await fetchPlayerPlanRaw(userId);
+  const routines = mergeRoutine(legacyRoutinesFrom(previousRaw), routine);
+
   const meta = {
     startDate: start,
-    endDate: endDate || assigned.endDate || cycleEndDate(start),
-    assignedAt: new Date().toISOString(),
+    endDate: end,
+    assignedAt: routine.assignedAt,
     assignedBy: "admin",
   };
 
-  const payload = {
-    ...assigned,
+  const { days: _days, weeks: _weeks, cycles: _c, multiCycle: _m, ...rest } = assigned;
+  const payload = activateRoutineOnPlan({
+    ...rest,
+    routines,
+    activeRoutineId: null,
     assignment: meta,
     assignedTo: userId,
     source: "admin_manual",
     premiumPending: false,
     planPendingManual: false,
     planRevision: Date.now(),
-    altaDate: meta.startDate,
+    altaDate: previousRaw?.altaDate || meta.startDate,
     lastEditedAt: new Date().toISOString(),
+    semana_actual: 1,
     ...(profileSnapshot ? { profileSnapshot } : {}),
-  };
+  });
 
-  // Reasignar pisa siempre el plan anterior (Sub-16 → Sub-9, etc.)
   clearPlayerPlan(userId);
-
-  // Guardar forma canónica (weeks + días) en servidor; local = normalizado para UI admin
   const normalized = normalizePlayerPlan(payload);
   savePlayerPlan(userId, normalized);
 
-  const remote = await persistPlayerPlanRemote(userId, {
-    ...payload,
-    // Asegurar weeks si venía solo como día-array
-    weeks: payload.weeks || (Array.isArray(normalized) ? [{ week: 1, days: normalized, sessions: [] }] : undefined),
-  });
+  const remote = await persistPlayerPlanRemote(userId, normalized);
   if (!remote.ok) {
     throw new Error(remote.error || "No se pudo guardar el plan en el servidor. El jugador no lo verá en otro dispositivo.");
   }
@@ -332,8 +342,8 @@ export async function assignPlanToPlayer({
     startDate: meta.startDate,
     endDate: meta.endDate,
     assignedAt: meta.assignedAt,
-    sessionCount: payload.sessions?.length || payload.weeks?.[0]?.sessions?.length || normalized?.filter?.((d) => d.sessions?.length)?.length || 0,
-    cycles: payload.cycles || 1,
+    weeks: routine.numWeeks,
+    sessionCount: routine.baseDays.filter((d) => d.sessions?.length).length,
   });
   safeSet(ASSIGNMENTS_KEY, registry.slice(0, 200));
 
@@ -548,4 +558,5 @@ export default {
   assignPlanToPlayer,
   assignClubAutoPlan,
   resolveClubAutoAssignIds,
+  fetchPlayerRoutines,
 };

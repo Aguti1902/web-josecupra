@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useCallback, useEffect } from "react";
 import { clients as initialClients, weeklyPlan as initialPlan } from "../data/mockData";
 import { supabase } from "../lib/supabase";
+import { applyEditToAllWeeks, weekPrefixOf, slotIdOf } from "../lib/planRoutines";
 import { loadPlayerPlan, savePlayerPlan, persistPlayerPlanRemote, fetchPlayerPlan, emptyPhysicalWeekPlan, isMockTechnicalPlan, weekDaysFromPlan } from "../lib/playerPlanStorage";
 import {
   getPlayerFeedback,
@@ -88,6 +89,32 @@ function buildInitialState() {
 }
 
 const initialState = buildInitialState();
+
+
+/** El jugador ve session.blocks: tras editar session.exercises, reflejarlo en los bloques. */
+function syncBlocksFromExercises(session) {
+  if (!session || !Array.isArray(session.blocks) || !session.blocks.length) return;
+  const list = session.exercises || [];
+  const byId = new Map(list.map((e) => [String(e.id), e]));
+  const placed = new Set();
+  session.blocks = session.blocks.map((b) => ({
+    ...b,
+    exercises: (b.exercises || [])
+      .filter((e) => byId.has(String(e.id)))
+      .map((e) => {
+        placed.add(String(e.id));
+        return byId.get(String(e.id));
+      }),
+  }));
+  for (const ex of list) {
+    if (placed.has(String(ex.id))) continue;
+    const type = String(ex.blockType || "principal").toLowerCase();
+    const target = session.blocks.find((b) => String(b.type || "").toLowerCase() === type)
+      || session.blocks.find((b) => /principal/i.test(String(b.type || b.label || "")))
+      || session.blocks[session.blocks.length - 1];
+    target.exercises = [...(target.exercises || []), ex];
+  }
+}
 
 export function AdminProvider({ children }) {
   const [clientPlans, setClientPlans] = useState(initialState.plans);
@@ -217,71 +244,102 @@ export function AdminProvider({ children }) {
     }
   }, []);
 
-  const updateSession = useCallback((clientId, dayIdx, sessionIdx, updates) => {
+  /**
+   * Aplica una edición del admin a la semana visible Y a todas las semanas del
+   * plan (son la misma rutina). Antes solo cambiaba la semana 1 y se perdían
+   * las fechas y el resto de semanas al guardar.
+   * mutate(days, makeId) → makeId(base) genera un id con el prefijo de esa semana.
+   */
+  const editClientPlan = useCallback((clientId, mutate, { ensureBase = false } = {}) => {
     setClientPlans((prev) => {
-      const plans = JSON.parse(JSON.stringify(prev));
-      if (plans[clientId]?.[dayIdx]?.sessions?.[sessionIdx]) {
-        plans[clientId][dayIdx].sessions[sessionIdx] = {
-          ...plans[clientId][dayIdx].sessions[sessionIdx],
-          ...updates,
-        };
-        persistClientPlan(clientId, plans[clientId]);
+      let current = prev[clientId];
+      if (ensureBase && (!current || isMockTechnicalPlan(current))) current = emptyPhysicalWeekPlan();
+      if (!Array.isArray(current)) return prev;
+
+      const visible = JSON.parse(JSON.stringify(Array.from(current)));
+      const stamp = Date.now();
+      const visiblePrefix = weekPrefixOf(visible.flatMap((d) => d.sessions || [])[0]?.id);
+      mutate(visible, (base) => `${visiblePrefix}${base}_${stamp}`);
+
+      let next = visible;
+      if (Array.isArray(current.weeks) && current.weeks.length) {
+        const weeks = applyEditToAllWeeks(current.weeks, (days, wi) => {
+          const prefix = weekPrefixOf(days.flatMap((d) => d.sessions || [])[0]?.id) || `w${wi}_`;
+          mutate(days, (base) => `${prefix}${base}_${stamp}`);
+        });
+        const viewIdx = Math.max(0, Math.min(weeks.length - 1, (Number(current.semana_actual) || 1) - 1));
+        next = weeks[viewIdx]?.days ? JSON.parse(JSON.stringify(weeks[viewIdx].days)) : visible;
+        next.weeks = weeks;
       }
-      return plans;
+      for (const key of Object.keys(current)) {
+        if (Number.isNaN(Number(key)) && key !== "weeks" && next[key] === undefined) next[key] = current[key];
+      }
+      next.lastEditedAt = new Date().toISOString();
+      persistClientPlan(clientId, next);
+      return { ...prev, [clientId]: next };
     });
   }, [persistClientPlan]);
+
+  const updateSession = useCallback((clientId, dayIdx, sessionIdx, updates) => {
+    editClientPlan(clientId, (days) => {
+      const s = days[dayIdx]?.sessions?.[sessionIdx];
+      if (!s) return;
+      // Solo el contenido: cada semana conserva sus ids, estado y nº de semana
+      const {
+        id: _id, status: _st, completion: _c, completedAt: _ca, week: _w, weekNumber: _wn, ...rest
+      } = updates || {};
+      const prefix = weekPrefixOf(s.id);
+      const retag = (ex) => ({ ...ex, id: `${prefix}${slotIdOf(ex.id)}` });
+      if (Array.isArray(rest.exercises)) rest.exercises = rest.exercises.map(retag);
+      if (Array.isArray(rest.blocks)) {
+        rest.blocks = rest.blocks.map((b) => ({ ...b, exercises: (b.exercises || []).map(retag) }));
+      }
+      days[dayIdx].sessions[sessionIdx] = { ...s, ...rest };
+    });
+  }, [editClientPlan]);
 
   const addSession = useCallback((clientId, dayIdx, session) => {
-    setClientPlans((prev) => {
-      const plans = JSON.parse(JSON.stringify(prev));
-      if (!plans[clientId] || isMockTechnicalPlan(plans[clientId])) plans[clientId] = emptyPhysicalWeekPlan();
-      plans[clientId][dayIdx].sessions.push({ ...session, id: Date.now() });
-      persistClientPlan(clientId, plans[clientId]);
-      return plans;
-    });
-  }, [persistClientPlan]);
+    editClientPlan(clientId, (days, makeId) => {
+      if (!days[dayIdx]) return;
+      days[dayIdx].sessions = days[dayIdx].sessions || [];
+      days[dayIdx].sessions.push({ ...session, id: makeId("manual") });
+    }, { ensureBase: true });
+  }, [editClientPlan]);
 
   const deleteSession = useCallback((clientId, dayIdx, sessionIdx) => {
-    setClientPlans((prev) => {
-      const plans = JSON.parse(JSON.stringify(prev));
-      plans[clientId][dayIdx].sessions.splice(sessionIdx, 1);
-      persistClientPlan(clientId, plans[clientId]);
-      return plans;
+    editClientPlan(clientId, (days) => {
+      days[dayIdx]?.sessions?.splice(sessionIdx, 1);
     });
-  }, [persistClientPlan]);
+  }, [editClientPlan]);
 
   const addExercise = useCallback((clientId, dayIdx, sessionIdx, exercise) => {
-    setClientPlans((prev) => {
-      const plans = JSON.parse(JSON.stringify(prev));
-      plans[clientId][dayIdx].sessions[sessionIdx].exercises.push({
-        ...exercise,
-        id: Date.now(),
-      });
-      persistClientPlan(clientId, plans[clientId]);
-      return plans;
+    editClientPlan(clientId, (days, makeId) => {
+      const s = days[dayIdx]?.sessions?.[sessionIdx];
+      if (!s) return;
+      s.exercises = s.exercises || [];
+      s.exercises.push({ ...exercise, id: makeId("ex") });
+      syncBlocksFromExercises(s);
     });
-  }, [persistClientPlan]);
+  }, [editClientPlan]);
 
   const updateExercise = useCallback((clientId, dayIdx, sessionIdx, exIdx, updates) => {
-    setClientPlans((prev) => {
-      const plans = JSON.parse(JSON.stringify(prev));
-      plans[clientId][dayIdx].sessions[sessionIdx].exercises[exIdx] = {
-        ...plans[clientId][dayIdx].sessions[sessionIdx].exercises[exIdx],
-        ...updates,
-      };
-      persistClientPlan(clientId, plans[clientId]);
-      return plans;
+    editClientPlan(clientId, (days) => {
+      const list = days[dayIdx]?.sessions?.[sessionIdx]?.exercises;
+      if (!list?.[exIdx]) return;
+      const { id: _ignore, ...rest } = updates || {};
+      list[exIdx] = { ...list[exIdx], ...rest };
+      syncBlocksFromExercises(days[dayIdx].sessions[sessionIdx]);
     });
-  }, [persistClientPlan]);
+  }, [editClientPlan]);
 
   const deleteExercise = useCallback((clientId, dayIdx, sessionIdx, exIdx) => {
-    setClientPlans((prev) => {
-      const plans = JSON.parse(JSON.stringify(prev));
-      plans[clientId][dayIdx].sessions[sessionIdx].exercises.splice(exIdx, 1);
-      persistClientPlan(clientId, plans[clientId]);
-      return plans;
+    editClientPlan(clientId, (days) => {
+      const s = days[dayIdx]?.sessions?.[sessionIdx];
+      if (!s?.exercises?.[exIdx]) return;
+      s.exercises.splice(exIdx, 1);
+      syncBlocksFromExercises(s);
     });
-  }, [persistClientPlan]);
+  }, [editClientPlan]);
 
   const setClientPlan = useCallback((clientId, plan) => {
     setClientPlans((prev) => ({ ...prev, [clientId]: plan }));

@@ -4,6 +4,12 @@
  */
 
 import { safeSetItem } from "./storageQuota.js";
+import {
+  activateRoutineOnPlan,
+  syncActiveRoutine,
+  weekIndexForDate,
+  isoToday,
+} from "./planRoutines.js";
 
 export function playerPlanKey(userId) {
   return `depro_plan_${userId}`;
@@ -61,10 +67,21 @@ export function normalizePlayerPlan(raw) {
     return attachSnapshot(raw, raw);
   }
 
+  // Rutinas con fechas: activar la que toca hoy (las demás quedan guardadas intactas)
+  if (Array.isArray(raw.routines) && raw.routines.length) {
+    raw = activateRoutineOnPlan(raw, isoToday());
+  }
+
   // Objeto con weeks del motor / asignación admin
   const weeks = raw.weeks;
   if (Array.isArray(weeks) && weeks.length) {
-    const weekIdx = Math.max(0, Math.min(weeks.length - 1, (Number(raw.semana_actual) || 1) - 1));
+    // La semana que se muestra sale del calendario (fecha de inicio → hoy).
+    // Antes se usaba siempre la semana 1, así que cada semana real reutilizaba
+    // los mismos ids de sesión y los pesos registrados se «duplicaban».
+    const planStart = raw.startDate || weeks[0]?.startDate || weeks.startDate || null;
+    const weekIdx = planStart
+      ? weekIndexForDate(planStart, isoToday(), weeks.length)
+      : Math.max(0, Math.min(weeks.length - 1, (Number(raw.semana_actual) || 1) - 1));
     const current = weeks[weekIdx];
     const days = Array.isArray(current?.days)
       ? current.days
@@ -84,6 +101,12 @@ export function normalizePlayerPlan(raw) {
       view.premiumPending = false;
       view.planPendingManual = false;
       view.userId = raw.userId || raw.assignedTo || null;
+      view.endDate = raw.endDate || current?.endDate || null;
+      if (Array.isArray(raw.routines)) view.routines = raw.routines;
+      if (raw.activeRoutineId) view.activeRoutineId = raw.activeRoutineId;
+      if (raw.hasAssignedPlan) view.hasAssignedPlan = true;
+      if (raw.planRevision) view.planRevision = raw.planRevision;
+      if (raw.altaDate) view.altaDate = raw.altaDate;
       if (days.sesiones_semana) view.sesiones_semana = days.sesiones_semana;
       if (days.sesiones_pendientes_compensar) {
         view.sesiones_pendientes_compensar = days.sesiones_pendientes_compensar;
@@ -113,6 +136,8 @@ export function normalizePlayerPlan(raw) {
       view.startDate = raw.startDate || current?.startDate || weeks[0]?.startDate || null;
       view.premiumPending = false;
       view.planPendingManual = false;
+      if (Array.isArray(raw.routines)) view.routines = raw.routines;
+      if (raw.activeRoutineId) view.activeRoutineId = raw.activeRoutineId;
       return attachSnapshot(view, raw);
     }
   }
@@ -169,6 +194,12 @@ export function toPersistablePlan(plan) {
       hasAssignedPlan: !!plan.hasAssignedPlan,
       altaDate: plan.altaDate || plan.assignment?.startDate || null,
       planRevision: plan.planRevision || plan.assignment?.assignedAt || null,
+      ...(Array.isArray(plan.routines) && plan.routines.length
+        ? {
+          routines: syncActiveRoutine(plan.routines, plan.activeRoutineId, weeks),
+          activeRoutineId: plan.activeRoutineId || null,
+        }
+        : {}),
     };
   }
   if (Array.isArray(plan)) {
@@ -225,6 +256,20 @@ async function authHeaders() {
     return token ? { Authorization: `Bearer ${token}` } : {};
   } catch {
     return {};
+  }
+}
+
+/** Plan tal cual está guardado en el servidor (sin normalizar). null si no hay o falla. */
+export async function fetchPlayerPlanRaw(userId) {
+  if (!userId) return null;
+  try {
+    const headers = await authHeaders();
+    const res = await fetch(`/api/player-plan?userId=${encodeURIComponent(userId)}`, { headers });
+    if (!res.ok) return null;
+    const json = await res.json().catch(() => ({}));
+    return json?.plan || null;
+  } catch {
+    return null;
   }
 }
 

@@ -15,6 +15,7 @@ import {
 import { normalizePlayerPlan, savePlayerPlan as savePlanLocal, persistPlayerPlanRemote } from "./playerPlanStorage.js";
 import { needsMonthlyPlanRefresh, resetCycleCounters, cycleEndDate, weekCountForCycle, resolvePlanAltaDate, currentCycleStartFromAlta } from "./planSwapLimits.js";
 import { applyProgressBlobToPlan, loadSessionProgressBlob } from "./sessionProgress.js";
+import { slotIdOf, weekPrefixOf, slotSeedOf } from "./planRoutines.js";
 import {
   DAY_ORDER,
   DAY_SHORT,
@@ -728,6 +729,8 @@ export function buildFourWeekPlan(user, { startDate } = {}) {
 /** Si el plan solo tiene 1 semana, clona la rutina al resto del mes. */
 export function ensureFourWeekPlan(plan) {
   if (!plan || plan.premiumPending || plan.planPendingManual || plan.planError) return plan;
+  // Rutina con fechas: tiene exactamente las semanas de su periodo, no se rellena.
+  if (plan.activeRoutineId && Array.isArray(plan.weeks) && plan.weeks.length) return plan;
   const existing = Array.isArray(plan.weeks) ? plan.weeks : null;
   if (existing && existing.length >= 4) return plan;
   const firstDays = existing?.[0]?.days
@@ -898,9 +901,10 @@ export function refreshExerciseAcrossPlan(plan, sessionId, exerciseId, filterPar
 
   const oldCatalogId = target.catalogId ?? parseCatalogId(target.id);
 
+  const targetSlot = slotIdOf(exerciseId);
   const matchesOld = (ex) => {
     if (!ex) return false;
-    if (ex.id === exerciseId) return true;
+    if (ex.id === exerciseId || slotIdOf(ex.id) === targetSlot) return true;
     const cid = ex.catalogId ?? parseCatalogId(ex.id);
     return oldCatalogId != null && cid === oldCatalogId;
   };
@@ -954,7 +958,10 @@ export function refreshExerciseAcrossPlan(plan, sessionId, exerciseId, filterPar
     let i = 0;
     const mapList = (list) => (list || []).map((ex) => {
       if (!matchesOld(ex)) return ex;
-      return makeNew(seed + (++i));
+      const fresh = makeNew(seed + (++i));
+      // Id estable por hueco: así un segundo cambio también llega a todas las semanas
+      const base = String(fresh.id || "").replace(/_\d+$/, "");
+      return { ...fresh, id: `${weekPrefixOf(ex.id)}${base}_r${slotSeedOf(ex.id)}` };
     });
     const blocks = (session.blocks || []).map((block) => ({
       ...block,
@@ -1013,7 +1020,8 @@ function applyLibraryExercise(oldEx, catalogExercise, seed) {
   const keep = (value, fallback) => (value != null && value !== "" ? value : fallback);
   return {
     ...built,
-    id: `v2_${catalogExercise.id}_m_${seed}`,
+    // Mismo prefijo de semana + mismo hueco → el cambio sigue igual en todas las semanas
+    id: `${weekPrefixOf(oldEx.id)}v2_${catalogExercise.id}_m_${seed}`,
     catalogId: catalogExercise.id,
     name: catalogExercise.nombre || catalogExercise.name || built.name,
     sets: keep(oldEx.sets, built.sets),
@@ -1065,17 +1073,21 @@ export function replaceExerciseWithLibrary(plan, _sessionId, exerciseId, catalog
   if (!target) return plan;
 
   const oldCatalogId = target.catalogId ?? null;
-  const sessionHasTarget = (session) => listsOf(session).some((ex) => ex?.id === exerciseId);
+  // Las semanas 2, 3, 4… son copias de la semana 1 con otro prefijo en el id
+  // (w0_…, w1_…). Comparamos el «hueco» sin prefijo para cambiar el mismo
+  // ejercicio en TODAS las semanas, no solo en la que se está viendo.
+  const targetSlot = slotIdOf(exerciseId);
+  const sameSlot = (ex) => !!ex && (ex.id === exerciseId || slotIdOf(ex.id) === targetSlot);
+  const sessionHasTarget = (session) => listsOf(session).some(sameSlot);
   const matches = (ex) => {
     if (!ex) return false;
-    if (ex.id === exerciseId) return true;
+    if (sameSlot(ex)) return true;
     return oldCatalogId != null && ex.catalogId != null && ex.catalogId === oldCatalogId;
   };
 
   const mapList = (list) => (list || []).map((ex) => {
     if (!matches(ex)) return ex;
-    const seed = String(ex.id || "x").replace(/[^\w]/g, "").slice(-24) || "x";
-    return applyLibraryExercise(ex, catalogExercise, seed);
+    return applyLibraryExercise(ex, catalogExercise, slotSeedOf(ex.id));
   });
   const mapSession = (session) => {
     if (!session || !sessionHasTarget(session)) return session;

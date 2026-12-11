@@ -6,10 +6,31 @@ import {
   listAssignablePlayers,
   assignPlanToPlayer,
   assignClubAutoPlan,
+  fetchPlayerRoutines,
 } from "../../lib/adminAssignPlan";
 
 function todayISO() {
   return new Date().toISOString().slice(0, 10);
+}
+
+function addDaysISO(iso, days) {
+  const d = new Date(`${iso}T12:00:00`);
+  d.setDate(d.getDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+/** Semanas (redondeando hacia arriba) entre dos fechas, ambas incluidas. */
+function weeksInRange(startISO, endISO) {
+  if (!startISO || !endISO || endISO < startISO) return 0;
+  const a = Date.parse(`${startISO}T12:00:00Z`);
+  const b = Date.parse(`${endISO}T12:00:00Z`);
+  return Math.max(1, Math.ceil((Math.round((b - a) / 86400000) + 1) / 7));
+}
+
+function formatDateES(iso) {
+  if (!iso) return "";
+  const [y, m, d] = String(iso).slice(0, 10).split("-");
+  return `${d}/${m}/${y}`;
 }
 
 function addWeeksISO(iso, weeks) {
@@ -46,6 +67,10 @@ export default function AssignPlanModal({
   const [startDate, setStartDate] = useState(todayISO());
   const [endDate, setEndDate] = useState("");
   const [cycles, setCycles] = useState(Math.min(6, Math.max(1, Number(defaultCycles) || 1)));
+  const [durationWeeks, setDurationWeeks] = useState(4);
+  const [routineLabel, setRoutineLabel] = useState("");
+  const [existingRoutines, setExistingRoutines] = useState([]);
+  const [loadingRoutines, setLoadingRoutines] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(null);
@@ -56,6 +81,9 @@ export default function AssignPlanModal({
     setSelectedId(defaultSelectedId || "");
     setStartDate(todayISO());
     setCycles(Math.min(6, Math.max(1, Number(defaultCycles) || 1)));
+    setDurationWeeks(4);
+    setRoutineLabel("");
+    setExistingRoutines([]);
     setError(null);
     setSuccess(null);
     setLoading(false);
@@ -111,11 +139,35 @@ export default function AssignPlanModal({
 
   const selected = targets.find((t) => t.id === selectedId) || null;
 
+  // Club: fin según ciclos. Jugador: fin según la duración elegida (último día incluido).
   useEffect(() => {
-    if (!startDate) return;
+    if (!startDate || mode !== "club") return;
     const n = Math.min(6, Math.max(1, Number(cycles) || 1));
     setEndDate(addWeeksISO(startDate, n * 4));
-  }, [startDate, cycles]);
+  }, [startDate, cycles, mode]);
+
+  useEffect(() => {
+    if (!startDate || mode === "club") return;
+    const w = Math.min(52, Math.max(1, Number(durationWeeks) || 1));
+    setEndDate(addDaysISO(startDate, w * 7 - 1));
+  }, [startDate, durationWeeks, mode]);
+
+  // Rutinas que ya tiene el jugador, para elegir fechas sin pisarlas.
+  useEffect(() => {
+    if (!open || mode === "club" || !selectedId) {
+      setExistingRoutines([]);
+      return;
+    }
+    let cancelled = false;
+    setLoadingRoutines(true);
+    fetchPlayerRoutines(selectedId)
+      .then((list) => { if (!cancelled) setExistingRoutines(list || []); })
+      .catch(() => { if (!cancelled) setExistingRoutines([]); })
+      .finally(() => { if (!cancelled) setLoadingRoutines(false); });
+    return () => { cancelled = true; };
+  }, [open, mode, selectedId]);
+
+  const overlapping = existingRoutines.filter((r) => startDate && endDate && !(r.endDate < startDate || r.startDate > endDate));
 
   if (!open) return null;
 
@@ -143,19 +195,20 @@ export default function AssignPlanModal({
           cycles: n,
         });
       } else {
+        if (!endDate || endDate < startDate) throw new Error("La fecha de fin debe ser igual o posterior a la de inicio.");
         payload = await assignPlanToPlayer({
           userId: selected.id,
           plan: planPreview || null,
           profile: profile || null,
           startDate,
           endDate,
-          cycles: n,
+          label: routineLabel.trim(),
         });
       }
       setSuccess(
         mode === "club"
           ? `Plan club auto asignado a ${selected.name} (${n} ciclo${n > 1 ? "s" : ""} · ${n * 4} semanas).`
-          : `Plan asignado a ${selected.name}. Ya está disponible en su cuenta.`
+          : `Rutina asignada a ${selected.name} del ${formatDateES(startDate)} al ${formatDateES(endDate)} (${weeksInRange(startDate, endDate)} semanas). Las rutinas de otras fechas se mantienen.`
       );
       onAssigned?.(payload);
     } catch (e) {
@@ -258,6 +311,61 @@ export default function AssignPlanModal({
             </div>
           </div>
 
+          {mode !== "club" && (
+            <div className="space-y-3">
+              <div>
+                <label className="block text-sm font-medium text-depro-dark mb-1">
+                  Duración <span className="text-depro-gray font-normal">(semanas · cambia la fecha fin)</span>
+                </label>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="number"
+                    min={1}
+                    max={52}
+                    value={durationWeeks}
+                    onChange={(e) => setDurationWeeks(Math.min(52, Math.max(1, parseInt(e.target.value, 10) || 1)))}
+                    className="w-24 border border-depro-border rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-depro-blue/30"
+                  />
+                  <span className="text-xs text-depro-gray">
+                    Del {formatDateES(startDate)} al {formatDateES(endDate)} · mismos ejercicios todas las semanas
+                  </span>
+                </div>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-depro-dark mb-1">
+                  Nombre de la rutina <span className="text-depro-gray font-normal">(opcional)</span>
+                </label>
+                <input
+                  type="text"
+                  value={routineLabel}
+                  onChange={(e) => setRoutineLabel(e.target.value)}
+                  placeholder="Ej.: Pretemporada enero"
+                  className="w-full border border-depro-border rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-depro-blue/30"
+                />
+              </div>
+              {selected && (
+                <div className="rounded-xl border border-depro-border bg-depro-gray-light/40 px-3 py-2.5 text-xs text-depro-dark">
+                  <p className="font-semibold mb-1">Rutinas ya asignadas a {selected.name}</p>
+                  {loadingRoutines && <p className="text-depro-gray">Cargando…</p>}
+                  {!loadingRoutines && existingRoutines.length === 0 && (
+                    <p className="text-depro-gray">Ninguna con fechas todavía.</p>
+                  )}
+                  {!loadingRoutines && existingRoutines.map((r) => (
+                    <p key={r.id} className="text-depro-gray">
+                      {r.label ? `${r.label} · ` : ""}{formatDateES(r.startDate)} → {formatDateES(r.endDate)} ({r.numWeeks} sem.)
+                    </p>
+                  ))}
+                  {overlapping.length > 0 && (
+                    <p className="mt-1.5 text-amber-800">
+                      Las fechas se solapan con una rutina existente: esa rutina se acortará para terminar el día antes de que empiece la nueva.
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
+          {mode === "club" && (
           <div>
             <label className="block text-sm font-medium text-depro-dark mb-1">
               Ciclos <span className="text-depro-gray font-normal">(1–6 · cada ciclo = 4 semanas)</span>
@@ -276,6 +384,7 @@ export default function AssignPlanModal({
               </span>
             </div>
           </div>
+          )}
 
           {error && (
             <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-900 flex items-start gap-2">

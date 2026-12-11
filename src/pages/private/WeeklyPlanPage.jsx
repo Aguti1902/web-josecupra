@@ -34,6 +34,7 @@ import { filterExercisesEnriched } from "../../data/exercises";
 import { getTemplate } from "../../lib/planTemplates";
 import { getSessionBlocks, getNonEmptyBlocks, BLOCK_LABELS, BLOCK_COLORS, ADMIN_BLOCK_TYPES, sessionMatchesTarget, blockDisplayLabel, blockNavId } from "../../lib/sessionBlocks";
 import { WeekCalendar, PlayerSessionFullscreen, MesoMonthCalendar, planWeekRange } from "../../components/private/PlayerPlanUI";
+import { weekIndexForDate, isoToday } from "../../lib/planRoutines";
 import { resolveBlockGuideItems } from "../../lib/blockGuideItems";
 import { getYouTubeId, youtubeEmbedUrl, youtubeThumbUrl } from "../../lib/youtube";
 import { prefetchCatalogMedia, exerciseYouTubeId } from "../../lib/catalogMedia";
@@ -659,12 +660,14 @@ function PlayerWeeklyPlan({ accent }) {
   const completedMicro  = microSessions.filter((s) => s.status === "completed").length;
   const pctMicro        = microSessions.length ? Math.round((completedMicro / microSessions.length) * 100) : 0;
   const planStartDate   = resolvePlayerPlanStartDate(plan);
-  const currentWeekIdx  = getCurrentWeekIndex(planStartDate);
-  const currentWeekNum  = currentWeekIdx < 0 ? 1 : Math.min(4, currentWeekIdx + 1);
+  const planWeekCount   = Math.max(1, Array.isArray(plan?.weeks) && plan.weeks.length ? plan.weeks.length : 4);
+  // Semanas de calendario (lunes a domingo) desde el inicio de la rutina
+  const currentWeekIdx  = planStartDate ? weekIndexForDate(planStartDate, isoToday(), planWeekCount) : getCurrentWeekIndex(planStartDate);
+  const currentWeekNum  = currentWeekIdx < 0 ? 1 : Math.min(planWeekCount, currentWeekIdx + 1);
   const currentWeekLabel = formatWeekRangeLabel(planStartDate, Math.max(0, currentWeekIdx));
   const shownWeekRange = planWeekRange(planStartDate, currentWeekNum - 1);
   const shownWeekRangeLabel = shownWeekRange.label || currentWeekLabel;
-  const mesoWeeks       = view === "meso" ? buildMesoPlayerPlan(user, 4, plan) : [];
+  const mesoWeeks       = view === "meso" ? buildMesoPlayerPlan(user, planWeekCount, plan) : [];
   const mesoWeekRangeLabels = Object.fromEntries(
     (mesoWeeks.length ? mesoWeeks : [{ week: 1 }, { week: 2 }, { week: 3 }, { week: 4 }]).map((w) => [
       w.week,
@@ -769,7 +772,7 @@ function PlayerWeeklyPlan({ accent }) {
                     <Calendar size={14} className="text-[#FB2C39] shrink-0" />
                     <span className="break-words">{shownWeekRangeLabel || currentWeekLabel}</span>
                   </p>
-                  <p className="text-[11px] text-neutral-500 mt-0.5">Semana {currentWeekNum} de 4</p>
+                  <p className="text-[11px] text-neutral-500 mt-0.5">Semana {currentWeekNum} de {planWeekCount}</p>
                 </div>
                 <div className="rounded-xl border border-neutral-100 bg-neutral-50 px-3 py-2.5 min-w-0">
                   <p className="text-sm font-black text-neutral-900 inline-flex items-center gap-1.5">
