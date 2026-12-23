@@ -219,8 +219,9 @@
 .dp-load::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,10,11,.94) 12%,rgba(10,10,11,.5) 58%,rgba(10,10,11,.25)),linear-gradient(0deg,var(--ink),transparent 22% 80%,var(--ink));z-index:0}
 .dp-strip{display:flex;gap:14px;width:max-content;animation:dpMq 60s linear infinite}
 .dp-strip:hover{animation-play-state:paused}
+.dp p{text-wrap:pretty}
 .dp-strip div{width:clamp(250px,29vw,420px);aspect-ratio:4/3;overflow:hidden;transform:skewX(-8deg);background:#1b1b1e;border-radius:4px}
-.dp-strip img{width:124%;max-width:none;height:100%;object-fit:cover;transform:translateX(-10%) skewX(8deg);filter:saturate(.75) contrast(1.06)}
+.dp-strip img{width:124%;max-width:none;height:100%;object-fit:cover;transform:translateX(-10%) skewX(8deg);filter:grayscale(.8) contrast(1.15) brightness(.82);transition:filter .5s}
 
 @media(max-width:900px){
   .pt{grid-template-columns:1fr;height:auto}
@@ -232,3 +233,4 @@
   .pt-load,.pt-well{grid-template-columns:5.6rem 1fr 3.6rem;gap:9px;font-size:.86rem}.pt-well>div{gap:5px}
   .pt-today{padding:14px}.pt-today b{font-size:1.02rem}.pt-today em{padding:9px 11px;font-size:.86rem}
 }
+@media(hover:hover){.dp-strip div:hover img{filter:none}}
