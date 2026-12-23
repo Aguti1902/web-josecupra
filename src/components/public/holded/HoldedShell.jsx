@@ -9,6 +9,7 @@ import { useTranslation } from "react-i18next";
 import LanguageSwitcher from "../../shared/LanguageSwitcher";
 import { GoogleIcon } from "./HoldedMockups";
 import { Reveal } from "../depro/motion";
+import { photo, PHOTOS } from "../depro/photos";
 import WebsiteAssistantWidget from "./WebsiteAssistantWidget";
 
 const MEGA_PRODUCTS = [
@@ -48,15 +49,15 @@ export function ExitIntentModal({ open, onClose }) {
         <button onClick={onClose} className="absolute top-4 right-4 z-10 w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white/70 hover:text-white" aria-label="Cerrar">
           <X size={18} />
         </button>
-        <div className="hidden md:block md:w-[45%] relative overflow-hidden bg-holded-blue">
-          <img src="/site/drive.webp" alt="" loading="lazy" className="absolute bottom-[-8%] left-1/2 -translate-x-1/2 h-[104%] max-w-none" />
+        <div className="hidden md:block md:w-[45%] relative overflow-hidden bg-holded-card">
+          <img src={photo(PHOTOS.player, 700, 1000)} alt="" className="absolute inset-0 w-full h-full object-cover" />
         </div>
         {/* Right — offer */}
         <div className="md:w-[55%] bg-holded-dark p-8 md:p-10 text-white flex flex-col justify-center md:min-h-[520px]">
           <h2 className="text-2xl md:text-3xl font-black mb-2 leading-tight">
             No te vayas al descanso
           </h2>
-          <p className="text-holded-muted text-sm mb-6">Prueba DEPRO 7 días. Pones la tarjeta y hoy pagas 0 €.</p>
+          <p className="text-holded-muted text-sm mb-6">Prueba DEPRO 7 días. Pones la tarjeta y hoy pagas 0 €.</p>
           <div className="mb-6">
             <p className="text-[10px] font-bold uppercase tracking-wider text-holded-muted mb-1">Plan Entrenador</p>
             <p className="text-3xl font-black text-holded-blue-light">0 € <span className="text-base text-holded-muted font-medium">/ hoy</span></p>
@@ -72,7 +73,7 @@ export function ExitIntentModal({ open, onClose }) {
           <Link
             to="/login"
             onClick={onClose}
-            className="w-full flex items-center justify-center gap-2 border border-white/20 text-white font-semibold py-3 rounded-full hover:bg-white/5 transition-colors text-sm"
+            className="w-full flex items-center justify-center gap-2 border border-white/20 text-white font-semibold py-3 rounded-[3px] hover:bg-white/5 transition-colors text-sm"
           >
             <GoogleIcon size={16} /> Continuar con Google
           </Link>

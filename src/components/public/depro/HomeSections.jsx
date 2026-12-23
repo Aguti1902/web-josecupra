@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, RotateCcw } from "lucide-react";
 import { PLANS, formatPrice } from "../../../lib/checkoutPlans";
+import { photo, PHOTOS, STRIP } from "./photos";
 import { Reveal, useInView, useScrollVar, prefersReduced } from "./motion";
 
 /* ── Hero: el sprint y su rastro ─────────────────────────────── */
@@ -30,7 +31,7 @@ export function Hero() {
         </p>
         <div className="dp-up flex flex-wrap gap-4" style={{ "--d": ".85s" }}>
           <Link to="/comprar" className="dp-btn">Prueba 7 días gratis</Link>
-          <a href="#semana" className="dp-btn ghost">Mira cómo planifica</a>
+          <a href="#panel" className="dp-btn ghost">Mira el panel</a>
         </div>
       </div>
       <div className="dp-rule" aria-hidden="true">
@@ -62,7 +63,7 @@ export function WeekPlanner() {
   const total = train.filter((d) => d !== match).length;
 
   return (
-    <section id="semana" className="py-24 md:py-32 scroll-mt-16">
+    <section id="semana" className="pb-24 md:pb-32 scroll-mt-16">
       <div className="dp-wrap">
         <div className="grid lg:grid-cols-[1.25fr_1fr] gap-6 lg:gap-16 items-end mb-12">
           <Reveal as="h2" className="dp-h2">Marca el partido. La semana se ordena sola</Reveal>
@@ -143,21 +144,18 @@ export function LoadSection() {
 
   return (
     <section ref={ref} className="dp-load">
-      <div className="dp-wrap relative py-20 md:py-28 lg:min-h-[760px] grid grid-cols-1 lg:grid-cols-[1fr_300px_1fr] gap-x-6 gap-y-0 items-center">
+      <img className="dp-load-bg" src={photo(PHOTOS.night, 1800)} srcSet={`${photo(PHOTOS.night, 900)} 900w, ${photo(PHOTOS.night, 1800)} 1800w, ${photo(PHOTOS.night, 2600)} 2600w`} sizes="100vw" alt="" loading="lazy" />
+      <div className="dp-wrap relative z-[1] py-24 md:py-36 lg:min-h-[760px] grid grid-cols-1 lg:grid-cols-[1.15fr_1fr] gap-12 lg:gap-20 items-center">
         <div className="relative z-[2]">
           <Reveal as="h2" className="dp-h2">El jugador siente. Tú lo ves</Reveal>
           <Reveal as="p" delay={.1} className="dp-lead mt-6 mb-8">
             Al acabar, cada jugador puntúa el esfuerzo, el sueño y la fatiga desde el móvil. Si alguien se pasa de carga, lo sabes ese mismo día.
           </Reveal>
-          <Reveal delay={.2} className="dp-end !bg-transparent !overflow-visible">
+          <Reveal delay={.2}>
             <Link to="/funcionalidades/cargas" className="dp-btn">Ver control de carga</Link>
           </Reveal>
         </div>
-        <div className="lg:contents">
-          <img src="/site/kick.webp" alt="" className="dp-kick dp-kickred" loading="lazy" aria-hidden="true" />
-          <img src="/site/kick.webp" width="583" height="1125" alt="Futbolista haciendo un ejercicio de movilidad de cadera" className="dp-kick" loading="lazy" />
-        </div>
-        <div ref={panel} className="relative z-[2] lg:col-start-3">
+        <div ref={panel} className="relative z-[2]">
           <div className="dp-panel overflow-hidden shadow-2xl">
             <div className="p-5 flex justify-between items-baseline">
               <p className="font-extrabold">Esfuerzo de hoy</p>
@@ -294,6 +292,19 @@ export function DrillBoard() {
             ))}
           </div>
         </div>
+      </div>
+    </section>
+  );
+}
+
+/* ── Tira de fotos ───────────────────────────────────────────── */
+export function PhotoStrip() {
+  return (
+    <section className="pb-24 md:pb-32 overflow-hidden" aria-label="Fotos de fútbol">
+      <div className="dp-strip">
+        {[...STRIP, ...STRIP].map((p, i) => (
+          <div key={i} aria-hidden={i >= STRIP.length || undefined}><img src={photo(p.id, 640, 420)} alt={i < STRIP.length ? p.alt : ""} width="640" height="420" loading="lazy" /></div>
+        ))}
       </div>
     </section>
   );
