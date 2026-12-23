@@ -105,7 +105,7 @@ export default function ResourcesPage() {
             <p className="text-holded-muted text-sm">Respondemos en menos de 24h laborables. Ventas, soporte y demos de club.</p>
           </div>
           {enviado ? (
-            <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-8 text-center">
+            <div className="bg-red-500/10 border border-red-500/30 rounded-2xl p-8 text-center">
               <Check size={32} className="text-holded-green mx-auto mb-3" />
               <p className="font-bold text-white">Mensaje enviado</p>
               <p className="text-sm text-holded-muted mt-2">Te responderemos pronto.</p>
@@ -115,7 +115,7 @@ export default function ResourcesPage() {
               <input required placeholder="Nombre" value={form.nombre} onChange={(e) => setForm({ ...form, nombre: e.target.value })} className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-white/40 focus:outline-none focus:border-holded-blue" />
               <input required type="email" placeholder="Email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-white/40 focus:outline-none focus:border-holded-blue" />
               <textarea required rows={4} placeholder="Tu mensaje — ventas, soporte, demo club..." value={form.mensaje} onChange={(e) => setForm({ ...form, mensaje: e.target.value })} className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-white/40 focus:outline-none focus:border-holded-blue resize-none" />
-              <button type="submit" className="w-full py-3.5 bg-white text-gray-900 font-bold rounded-full hover:bg-gray-100 flex items-center justify-center gap-2">
+              <button type="submit" className="dp-btn w-full">
                 <FileText size={16} /> Enviar mensaje
               </button>
             </form>

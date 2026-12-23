@@ -5,6 +5,11 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --depro-blue: 10 54 247;
+    --depro-blue-dark: 8 40 196;
+    --depro-blue-light: 238 241 255;
+  }
   * { box-sizing: border-box; }
   html {
     scroll-behavior: smooth;

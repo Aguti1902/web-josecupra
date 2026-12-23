@@ -163,8 +163,8 @@ const PLANS = {
 
 const COMPARE_BY_AUDIENCE = {
   coach: [
-    { label: "Equipos", values: ["1", "3", "∞"] },
-    { label: "Jugadores", values: ["25", "60", "∞"] },
+    { label: "Equipos", values: ["1", "4"] },
+    { label: "Jugadores", values: ["25", "60"] },
     { label: "Tests de equipo", values: ["✓", "✓"] },
     { label: "PDF de sesiones", values: ["extra", "✓"] },
     { label: "Control de carga", values: ["extra", "✓"] },
@@ -232,12 +232,12 @@ export default function PricingPage() {
           </div>
         </div>
       </section>
-      <section className="py-16 bg-white">
+      <section className="py-16 bg-holded-dark">
         <div className="max-w-6xl mx-auto px-4">
           <div className="flex justify-center mb-10 -mx-4 px-4 overflow-x-auto">
-            <div className="inline-flex p-1 rounded-full bg-gray-100 border border-gray-200 min-w-0 shrink-0">
+            <div className="inline-flex p-1 rounded-full bg-white/5 border border-white/15 min-w-0 shrink-0">
               {tabs.map(({ id, icon: Icon, label }) => (
-                <button key={id} type="button" onClick={() => setAudience(id)} className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all whitespace-nowrap ${audience === id ? "bg-holded-blue text-white shadow" : "text-gray-500 hover:text-gray-800"}`}>
+                <button key={id} type="button" onClick={() => setAudience(id)} className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all whitespace-nowrap ${audience === id ? "bg-holded-blue text-white shadow" : "text-holded-muted hover:text-white"}`}>
                   <Icon size={16} /> {label}
                 </button>
               ))}
@@ -245,27 +245,27 @@ export default function PricingPage() {
           </div>
 
           {audience === "club" && (
-            <p className="text-center text-sm text-gray-500 mb-8 max-w-2xl mx-auto">
+            <p className="text-center text-sm text-holded-muted mb-8 max-w-2xl mx-auto">
               {!isClubSelfServeOpen() && (
-                <span className="block mb-3 font-semibold text-amber-800">
+                <span className="block mb-3 font-semibold text-red-300">
                   Contratación pública de Club: próximamente. El producto se conserva para acabarlo más adelante.
                 </span>
               )}
-              Cada plan club limita el número de <strong className="text-gray-800">equipos activos</strong>, jugadores totales y cuentas de staff.
+              Cada plan club limita el número de <strong className="text-white">equipos activos</strong>, jugadores totales y cuentas de staff.
               Un equipo = una categoría (Cadete A, Juvenil B…).
             </p>
           )}
 
           <div className={`grid gap-6 ${list.length === 2 ? "md:grid-cols-2 max-w-4xl mx-auto" : "md:grid-cols-3"}`}>
             {list.map((plan) => (
-              <div key={plan.name} className={`rounded-2xl border bg-white p-6 md:p-8 flex flex-col ${plan.hi ? "border-holded-blue shadow-xl ring-1 ring-holded-blue/20 md:scale-[1.02]" : "border-gray-200"}`}>
+              <div key={plan.name} className={`rounded-2xl border bg-holded-card p-6 md:p-8 flex flex-col ${plan.hi ? "border-holded-blue shadow-xl ring-1 ring-holded-blue/20 md:scale-[1.02]" : "border-white/15"}`}>
                 {plan.hi && (
                   <span className="text-[10px] font-bold uppercase tracking-widest text-holded-blue mb-2">Más popular</span>
                 )}
-                <p className="text-xs font-bold uppercase text-gray-400 mb-2">{plan.name}</p>
+                <p className="text-xs font-bold uppercase text-white/55 mb-2">{plan.name}</p>
                 <div className="flex items-end gap-1 mb-1">
-                  <span className="text-4xl font-black text-gray-900">{planPriceLabel(plan.planId)}</span>
-                  <span className="text-gray-400 text-sm mb-1">/ mes</span>
+                  <span className="text-4xl font-black text-white">{planPriceLabel(plan.planId)}</span>
+                  <span className="text-white/55 text-sm mb-1">/ mes</span>
                 </div>
                 {audience === "player" && plan.planId && (
                   <p className="text-xs text-holded-green font-semibold mb-4">
@@ -274,19 +274,19 @@ export default function PricingPage() {
                 )}
                 {audience !== "player" && <div className="mb-4" />}
 
-                <div className={`rounded-xl p-4 mb-5 ${plan.hi ? "bg-blue-50 border border-blue-100" : "bg-gray-50 border border-gray-100"}`}>
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-2">Límites del plan</p>
+                <div className={`rounded-xl p-4 mb-5 ${plan.hi ? "bg-red-500/10 border border-red-500/30" : "bg-white/5 border border-white/10"}`}>
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-white/55 mb-2">Límites del plan</p>
                   <ul className="space-y-1.5">
-                    <li className="text-sm font-bold text-gray-900">{plan.limits.teams}</li>
-                    <li className="text-sm text-gray-600">{plan.limits.players}</li>
-                    <li className="text-sm text-gray-600">{plan.limits.staff}</li>
+                    <li className="text-sm font-bold text-white">{plan.limits.teams}</li>
+                    <li className="text-sm text-white/70">{plan.limits.players}</li>
+                    <li className="text-sm text-white/70">{plan.limits.staff}</li>
                   </ul>
                 </div>
 
-                <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-3">Incluye</p>
+                <p className="text-[10px] font-bold uppercase tracking-widest text-white/55 mb-3">Incluye</p>
                 <ul className="space-y-2 flex-1 mb-5">
                   {plan.features.map((f) => (
-                    <li key={f} className="flex items-start gap-2 text-sm text-gray-700">
+                    <li key={f} className="flex items-start gap-2 text-sm text-white/80">
                       <Check size={14} className="text-holded-green mt-0.5 shrink-0" />{f}
                     </li>
                   ))}
@@ -294,10 +294,10 @@ export default function PricingPage() {
 
                 {plan.notIncluded.length > 0 && (
                   <>
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-3">No incluye</p>
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-white/55 mb-3">No incluye</p>
                     <ul className="space-y-2 mb-6">
                       {plan.notIncluded.map((f) => (
-                        <li key={f} className="flex items-start gap-2 text-sm text-gray-400">
+                        <li key={f} className="flex items-start gap-2 text-sm text-white/55">
                           <X size={14} className="mt-0.5 shrink-0" />{f}
                         </li>
                       ))}
@@ -306,32 +306,32 @@ export default function PricingPage() {
                 )}
 
                 {audience === "club" && !isClubSelfServeOpen() ? (
-                  <span className="w-full py-3.5 rounded-full font-bold text-sm flex items-center justify-center gap-2 mt-auto bg-gray-100 text-gray-500 cursor-not-allowed">
+                  <span className="w-full py-3.5 rounded-full font-bold text-sm flex items-center justify-center gap-2 mt-auto bg-white/5 text-holded-muted cursor-not-allowed">
                     Próximamente
                   </span>
                 ) : (
-                  <Link to={`/comprar?audience=${audience}`} className={`w-full py-3.5 rounded-full font-bold text-sm flex items-center justify-center gap-2 mt-auto ${plan.hi ? "bg-holded-blue text-white hover:bg-holded-blue/90" : "border border-gray-200 text-gray-800 hover:bg-gray-50"}`}>
+                  <Link to={`/comprar?audience=${audience}`} className={`w-full py-3.5 rounded-full font-bold text-sm flex items-center justify-center gap-2 mt-auto ${plan.hi ? "bg-holded-blue text-white hover:bg-holded-blue/90" : "border border-white/15 text-white hover:bg-white/5"}`}>
                     Probar 7 días gratis <ChevronRight size={15} />
                   </Link>
                 )}
               </div>
             ))}
           </div>
-          <p className="text-center text-xs text-gray-400 mt-8">Precios sin IVA · Facturación mensual · Descuentos anuales (−15%) bajo solicitud</p>
+          <p className="text-center text-xs text-white/55 mt-8">Precios sin IVA · Facturación mensual · Descuentos anuales (−15%) bajo solicitud</p>
         </div>
       </section>
 
       {/* Tabla comparativa por perfil */}
-      <section className="py-16 bg-gray-50 border-t border-gray-100">
+      <section className="py-16 bg-white/5 border-t border-white/10">
         <div className="max-w-4xl mx-auto px-4">
           <div className="text-center mb-10">
             <p className="text-xs font-bold uppercase tracking-widest text-holded-blue mb-3">Comparativa</p>
-            <h2 className="text-2xl font-black text-gray-900">Límites entre planes</h2>
+            <h2 className="text-2xl font-black text-white">Límites entre planes</h2>
           </div>
           <div className="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
-          <div className="rounded-2xl border border-gray-200 overflow-hidden bg-white min-w-[480px] sm:min-w-0">
+          <div className="rounded-2xl border border-white/15 overflow-hidden bg-holded-card min-w-[480px] sm:min-w-0">
             <div
-              className="grid gap-4 px-5 py-4 text-xs font-bold uppercase tracking-wider text-gray-400 border-b border-gray-100"
+              className="grid gap-4 px-5 py-4 text-xs font-bold uppercase tracking-wider text-white/55 border-b border-white/10"
               style={{ gridTemplateColumns: `1.4fr repeat(${list.length}, 1fr)` }}
             >
               <span>Concepto</span>
@@ -340,12 +340,12 @@ export default function PricingPage() {
             {COMPARE_BY_AUDIENCE[audience]?.map((row, i) => (
               <div
                 key={row.label}
-                className={`grid gap-4 px-5 py-3.5 text-sm ${i > 0 ? "border-t border-gray-100" : ""}`}
+                className={`grid gap-4 px-5 py-3.5 text-sm ${i > 0 ? "border-t border-white/10" : ""}`}
                 style={{ gridTemplateColumns: `1.4fr repeat(${list.length}, 1fr)` }}
               >
-                <span className="font-semibold text-gray-800">{row.label}</span>
-                {row.values.map((val, j) => (
-                  <span key={j} className={`text-center ${j === 1 && list.length === 3 ? "font-bold text-holded-blue" : "text-gray-600"}`}>
+                <span className="font-semibold text-white">{row.label}</span>
+                {row.values.slice(0, list.length).map((val, j) => (
+                  <span key={j} className={`text-center ${j === 1 && list.length === 3 ? "font-bold text-holded-blue" : "text-white/70"}`}>
                     {val}
                   </span>
                 ))}

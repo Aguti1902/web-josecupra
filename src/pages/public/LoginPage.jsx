@@ -20,7 +20,7 @@ function GoogleIcon({ size = 18 }) {
 }
 
 const SIDEBAR_CARDS = [
-  { icon: Gift, title: "7 días gratis", desc: "Sin tarjeta de crédito" },
+  { icon: Gift, title: "7 días gratis", desc: "0 € hoy" },
   { icon: Layers, title: "3 perfiles en uno", desc: "Coach · Club · Jugador" },
   { icon: Sparkles, title: "Planificación IA", desc: "Microciclos automáticos" },
 ];
@@ -120,20 +120,17 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen flex">
       {/* Panel izquierdo — estilo Holded onboarding */}
-      <div className="hidden lg:flex lg:w-[42%] xl:w-[45%] relative flex-col justify-between p-10 xl:p-14 bg-gradient-to-br from-[#0f172a] via-[#1e1b4b] to-[#312e81] text-white overflow-hidden">
-        <div className="absolute inset-0 opacity-20 pointer-events-none">
-          <div className="absolute top-20 -left-20 w-72 h-72 bg-depro-blue rounded-full blur-3xl" />
-          <div className="absolute bottom-10 right-0 w-96 h-96 bg-indigo-500 rounded-full blur-3xl" />
-        </div>
+      <div className="hidden lg:flex lg:w-[42%] xl:w-[45%] relative flex-col justify-between p-10 xl:p-14 bg-[#0A0A0B] text-white overflow-hidden">
+        <img src="/site/coach.webp" alt="" className="absolute inset-0 w-full h-full object-cover opacity-60" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0B] via-[#0A0A0B]/60 to-[#0A0A0B]/80" />
         <div className="relative">
           <Link to="/">
             <img src="/logo blanco.png" alt="DEPRO" className="h-7 w-auto mb-16" />
           </Link>
-          <p className="text-xs font-bold uppercase tracking-widest text-indigo-300 mb-4">Bienvenido de nuevo</p>
-          <h2 className="text-3xl xl:text-4xl font-black leading-tight mb-4">
+                    <h2 className="[font-family:Archivo_Variable] [font-stretch:118%] italic uppercase text-4xl xl:text-5xl font-black leading-tight mb-4">
             Preparación física inteligente para tu equipo.
           </h2>
-          <p className="text-indigo-200/80 text-sm leading-relaxed max-w-sm">
+          <p className="text-white/80 text-sm leading-relaxed max-w-sm">
             Planifica, monitoriza y optimiza el rendimiento desde cualquier dispositivo. 100% en la nube.
           </p>
         </div>
@@ -141,11 +138,11 @@ export default function LoginPage() {
           {SIDEBAR_CARDS.map(({ icon: Icon, title, desc }) => (
             <div key={title} className="flex items-center gap-4 p-4 rounded-xl bg-white/8 border border-white/10 backdrop-blur-sm">
               <div className="w-10 h-10 rounded-lg bg-white/10 flex items-center justify-center shrink-0">
-                <Icon size={18} className="text-indigo-200" />
+                <Icon size={18} className="text-white/80" />
               </div>
               <div>
                 <p className="font-bold text-sm">{title}</p>
-                <p className="text-xs text-indigo-200/70">{desc}</p>
+                <p className="text-xs text-white/80">{desc}</p>
               </div>
             </div>
           ))}

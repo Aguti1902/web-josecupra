@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, Check } from "lucide-react";
+import { Check } from "lucide-react";
 
 const THEMES = {
   dark: {
@@ -15,14 +15,14 @@ const THEMES = {
     statLabel: "text-holded-muted",
     glow: (
       <>
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_-10%,rgba(37,99,235,0.25),transparent)]" />
-        <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-emerald-600/10 rounded-full blur-[120px] -translate-x-1/3 translate-y-1/2" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_-10%,rgba(251,44,57,0.25),transparent)]" />
+        <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-red-600/10 rounded-full blur-[120px] -translate-x-1/3 translate-y-1/2" />
       </>
     ),
   },
   light: {
     wrap: "bg-white text-gray-900 border-b border-gray-100",
-    badge: "bg-blue-50 border-blue-100 text-holded-blue",
+    badge: "bg-red-50 border-red-100 text-holded-blue",
     title: "text-gray-900",
     desc: "text-gray-500",
     bullet: "text-gray-600",
@@ -32,11 +32,11 @@ const THEMES = {
     statVal: "text-gray-900",
     statLabel: "text-gray-500",
     glow: (
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_50%_at_80%_0%,rgba(37,99,235,0.08),transparent)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_50%_at_80%_0%,rgba(251,44,57,0.08),transparent)]" />
     ),
   },
   accent: {
-    wrap: "bg-gradient-to-br from-holded-dark via-[#0f172a] to-indigo-950 text-white",
+    wrap: "bg-gradient-to-br from-holded-dark via-[#131315] to-red-950 text-white",
     badge: "bg-white/10 border-white/20 text-holded-blue-light",
     title: "text-white",
     desc: "text-white/70",
@@ -49,7 +49,7 @@ const THEMES = {
     glow: (
       <>
         <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-holded-blue/20 rounded-full blur-[100px] translate-x-1/3 -translate-y-1/3" />
-        <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-emerald-500/10 rounded-full blur-[80px]" />
+        <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-red-500/10 rounded-full blur-[80px]" />
       </>
     ),
   },
@@ -72,12 +72,13 @@ export default function PageHero({
   visual,
   align = "left",
 }) {
-  const t = THEMES[theme] || THEMES.dark;
+  const t = THEMES[theme === "light" ? "dark" : theme] || THEMES.dark;
   const isSplit = variant === "split" || variant === "editorial";
-  const py = variant === "compact" ? "pt-24 pb-10" : "pt-28 pb-16 md:pb-20";
+  const py = variant === "compact" ? "pt-16 pb-10" : "pt-16 md:pt-20 pb-16 md:pb-20";
 
   return (
     <section className={`relative overflow-hidden ${t.wrap}`}>
+      <div className="dp-hero-bg" aria-hidden="true" />
       <div className="absolute inset-0 pointer-events-none" aria-hidden="true">{t.glow}</div>
       <div className={`relative max-w-7xl mx-auto px-4 sm:px-6 ${py}`}>
         <div className={`${isSplit ? "grid lg:grid-cols-2 gap-12 lg:gap-16 items-center" : ""} ${variant === "centered" ? "text-center max-w-3xl mx-auto" : ""}`}>
@@ -87,7 +88,7 @@ export default function PageHero({
                 {badge}
               </span>
             )}
-            <h1 className={`text-3xl sm:text-4xl md:text-[2.75rem] font-black tracking-tight leading-[1.1] mb-5 ${t.title} ${variant === "centered" ? "mx-auto" : "max-w-xl"}`}>
+            <h1 className={`text-4xl sm:text-5xl md:text-6xl font-black tracking-tight leading-[1.1] mb-5 ${t.title} ${variant === "centered" ? "mx-auto" : "max-w-xl"}`}>
               {title}
             </h1>
             {description && (
@@ -108,7 +109,7 @@ export default function PageHero({
             {stats.length > 0 && (
               <div className={`grid grid-cols-2 sm:grid-cols-3 gap-4 mb-8 ${variant === "centered" ? "max-w-xl mx-auto" : "max-w-lg"}`}>
                 {stats.map(({ val, label }) => (
-                  <div key={label} className={`rounded-xl border ${theme === "light" ? "border-gray-200 bg-gray-50" : "border-white/10 bg-white/5"} p-4 text-center`}>
+                  <div key={label} className={`rounded-xl border ${"border-white/10 bg-white/5"} p-4 text-center`}>
                     <p className={`text-2xl font-black tabular-nums ${t.statVal}`}>{val}</p>
                     <p className={`text-[11px] mt-1 leading-snug ${t.statLabel}`}>{label}</p>
                   </div>
@@ -117,16 +118,16 @@ export default function PageHero({
             )}
             <div className={`flex flex-col sm:flex-row gap-3 ${variant === "centered" ? "justify-center" : ""}`}>
               {primaryCta.disabled || !primaryCta.to ? (
-                <span className={`inline-flex items-center justify-center gap-2 font-bold px-7 py-3.5 rounded-full opacity-70 cursor-not-allowed ${t.primary}`}>
+                <span className={`dp-btn off`}>
                   {primaryCta.label}
                 </span>
               ) : (
-                <Link to={primaryCta.to} className={`inline-flex items-center justify-center gap-2 font-bold px-7 py-3.5 rounded-full transition-colors shadow-sm ${t.primary}`}>
-                  {primaryCta.label} <ArrowRight size={16} />
+                <Link to={primaryCta.to} className={"dp-btn"}>
+                  {primaryCta.label} 
                 </Link>
               )}
               {secondaryCta && (
-                <Link to={secondaryCta.to} className={`inline-flex items-center justify-center gap-2 font-bold px-7 py-3.5 rounded-full transition-colors ${t.secondary}`}>
+                <Link to={secondaryCta.to} className={"dp-btn ghost"}>
                   {secondaryCta.label}
                 </Link>
               )}

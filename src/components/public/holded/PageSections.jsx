@@ -2,17 +2,15 @@ import { Link } from "react-router-dom";
 import { useState } from "react";
 import { ArrowRight, Check, ChevronDown } from "lucide-react";
 
-function sx(dark) {
+function sx(alt) {
   return {
-    section: dark ? "py-20 md:py-24 bg-holded-dark border-t border-white/5" : "py-20 md:py-24 bg-white border-t border-gray-100",
-    h2: dark ? "text-white" : "text-gray-900",
-    body: dark ? "text-holded-muted" : "text-gray-500",
-    label: dark ? "text-holded-blue-light" : "text-holded-blue",
-    card: dark
-      ? "rounded-2xl border border-white/8 bg-holded-card/50 p-6 hover:border-holded-blue/30 transition-all"
-      : "rounded-2xl border border-gray-200 bg-gray-50 p-6 hover:border-holded-blue/30 hover:shadow-md transition-all",
-    cardTitle: dark ? "text-white" : "text-gray-900",
-    iconBox: dark ? "bg-holded-blue/20 text-holded-blue-light" : "bg-holded-blue/10 text-holded-blue",
+    section: `py-20 md:py-28 border-t border-white/5 ${alt ? "bg-holded-dark" : "bg-holded-dark-2"}`,
+    h2: "text-white",
+    body: "text-holded-muted",
+    label: "text-holded-blue-light",
+    card: "border-l-2 border-white/20 bg-white/[0.03] p-6 hover:border-holded-blue hover:bg-white/[0.06] transition-colors duration-300",
+    cardTitle: "text-white",
+    iconBox: "bg-holded-blue text-white [transform:skewX(-14deg)] !rounded-none",
   };
 }
 
@@ -21,7 +19,7 @@ export function PageSectionHeader({ dark = true, label, title, description, cent
   return (
     <div className={`mb-12 ${centered ? "text-center max-w-2xl mx-auto" : "max-w-xl"}`}>
       {label && <p className={`text-xs font-bold uppercase tracking-widest mb-3 ${s.label}`}>{label}</p>}
-      <h2 className={`text-2xl md:text-3xl font-black mb-4 ${s.h2}`}>{title}</h2>
+      <h2 className={`text-3xl md:text-5xl font-black mb-5 ${s.h2}`}>{title}</h2>
       {description && <p className={`leading-relaxed ${s.body}`}>{description}</p>}
     </div>
   );
@@ -76,22 +74,22 @@ export function PageCompareSection({ dark = false, label, title, rows }) {
       <div className="max-w-4xl mx-auto px-4 sm:px-6">
         <PageSectionHeader dark={dark} label={label} title={title} />
         {/* Desktop table */}
-        <div className={`hidden sm:block rounded-2xl border overflow-hidden ${dark ? "border-white/10" : "border-gray-200"}`}>
+        <div className={`hidden sm:block rounded-2xl border overflow-hidden ${"border-white/10"}`}>
           {rows.map(({ label: l, before, after }, i) => (
             <div
               key={l}
-              className={`grid grid-cols-3 gap-4 px-5 py-4 text-sm ${i > 0 ? (dark ? "border-t border-white/8" : "border-t border-gray-100") : ""} ${dark ? "bg-holded-card/30" : "bg-white"}`}
+              className={`grid grid-cols-3 gap-4 px-5 py-4 text-sm ${i > 0 ? "border-t border-white/10" : ""} ${"bg-holded-card/30"}`}
             >
               <span className={`font-bold ${s.cardTitle}`}>{l}</span>
               <span className={s.body}>{before}</span>
-              <span className={`font-semibold ${dark ? "text-holded-green" : "text-emerald-600"}`}>{after}</span>
+              <span className={`font-semibold ${"text-holded-green"}`}>{after}</span>
             </div>
           ))}
         </div>
         {/* Mobile cards */}
         <div className="sm:hidden space-y-3">
           {rows.map(({ label: l, before, after }) => (
-            <div key={l} className={`rounded-xl border p-4 ${dark ? "border-white/10 bg-holded-card/30" : "border-gray-200 bg-white"}`}>
+            <div key={l} className={`rounded-xl border p-4 ${"border-white/10 bg-holded-card/30"}`}>
               <p className={`font-bold mb-3 ${s.cardTitle}`}>{l}</p>
               <div className="grid grid-cols-2 gap-3 text-sm">
                 <div>
@@ -99,8 +97,8 @@ export function PageCompareSection({ dark = false, label, title, rows }) {
                   <p className={s.body}>{before}</p>
                 </div>
                 <div>
-                  <p className={`text-[10px] font-bold uppercase mb-1 ${dark ? "text-holded-green" : "text-emerald-600"}`}>Con DEPRO</p>
-                  <p className={`font-semibold ${dark ? "text-holded-green" : "text-emerald-600"}`}>{after}</p>
+                  <p className={`text-[10px] font-bold uppercase mb-1 ${"text-holded-green"}`}>Con DEPRO</p>
+                  <p className={`font-semibold ${"text-holded-green"}`}>{after}</p>
                 </div>
               </div>
             </div>
@@ -120,17 +118,17 @@ export function PageMiniFaq({ dark = false, title = "Preguntas frecuentes", item
         <PageSectionHeader dark={dark} label="FAQ" title={title} centered />
         <div className="space-y-3">
           {items.map(({ q, a }, i) => (
-            <div key={q} className={`rounded-xl border overflow-hidden ${dark ? "border-white/8 bg-holded-card/40" : "border-gray-200 bg-white"}`}>
+            <div key={q} className={`rounded-xl border overflow-hidden ${"border-white/10 bg-holded-card/40"}`}>
               <button
                 type="button"
                 onClick={() => setOpen(open === i ? null : i)}
-                className={`w-full flex items-center justify-between gap-4 px-5 py-4 text-left font-bold ${s.cardTitle} ${dark ? "hover:bg-white/5" : "hover:bg-gray-50"}`}
+                className={`w-full flex items-center justify-between gap-4 px-5 py-4 text-left font-bold ${s.cardTitle} ${"hover:bg-white/5"}`}
               >
                 {q}
                 <ChevronDown size={18} className={`shrink-0 transition-transform ${open === i ? "rotate-180" : ""}`} />
               </button>
               {open === i && (
-                <div className={`px-5 pb-4 text-sm leading-relaxed ${s.body} ${dark ? "border-t border-white/8" : "border-t border-gray-100"}`}>
+                <div className={`px-5 pb-4 text-sm leading-relaxed ${s.body} ${"border-t border-white/10"}`}>
                   {a}
                 </div>
               )}
@@ -147,19 +145,19 @@ export function PageCtaBanner({ dark = true, title, description, ctaLabel, ctaTo
   return (
     <section className={s.section}>
       <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center">
-        <h2 className={`text-2xl md:text-3xl font-black mb-4 ${s.h2}`}>{title}</h2>
+        <h2 className={`text-3xl md:text-5xl font-black mb-5 ${s.h2}`}>{title}</h2>
         <p className={`mb-8 max-w-xl mx-auto ${s.body}`}>{description}</p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <Link
             to={ctaTo}
-            className={`inline-flex items-center justify-center gap-2 font-bold px-8 py-3.5 rounded-full transition-colors ${dark ? "bg-white text-gray-900 hover:bg-gray-100" : "bg-gray-900 text-white hover:bg-gray-800"}`}
+            className={`inline-flex items-center justify-center gap-2 font-bold px-8 py-3.5 rounded-full transition-colors ${"bg-white text-gray-900 hover:bg-gray-100"}`}
           >
             {ctaLabel} <ArrowRight size={16} />
           </Link>
           {secondaryLabel && secondaryTo && (
             <Link
               to={secondaryTo}
-              className={`inline-flex items-center justify-center gap-2 font-bold px-8 py-3.5 rounded-full transition-colors ${dark ? "border border-white/25 text-white hover:bg-white/5" : "border border-gray-300 text-gray-900 hover:bg-gray-50"}`}
+              className={`inline-flex items-center justify-center gap-2 font-bold px-8 py-3.5 rounded-full transition-colors ${"border border-white/25 text-white hover:bg-white/5"}`}
             >
               {secondaryLabel}
             </Link>
@@ -209,7 +207,7 @@ export function PageCheckList({ dark = true, title, items, ctaLabel, ctaTo }) {
         </ul>
         {ctaLabel && (
           <div className="text-center">
-            <Link to={ctaTo || "/comprar"} className={`inline-flex items-center gap-2 font-bold px-7 py-3 rounded-full ${dark ? "bg-white text-gray-900" : "bg-gray-900 text-white"}`}>
+            <Link to={ctaTo || "/comprar"} className={`inline-flex items-center gap-2 font-bold px-7 py-3 rounded-full ${"bg-white text-gray-900"}`}>
               {ctaLabel} <ArrowRight size={16} />
             </Link>
           </div>

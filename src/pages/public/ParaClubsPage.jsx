@@ -7,7 +7,7 @@ import {
   PageBenefitsGrid, PageStepsSection, PageCompareSection,
   PageMiniFaq,
 } from "../../components/public/holded/PageSections";
-import { FootballStorySection } from "../../components/public/holded/HoldedHomeSections";
+import { FootballStorySection } from "../../components/public/holded/StorySection";
 import { ClubOverviewMockup, LoadMockup } from "../../components/public/LandingMockups";
 
 export default function ParaClubsPage() {
@@ -28,8 +28,8 @@ export default function ParaClubsPage() {
         primaryCta={{ label: "Próximamente", disabled: true }}
         secondaryCta={{ label: "Ver DEPRO Coach", to: "/para-entrenadores" }}
       />
-      <section className="bg-amber-50 border-y border-amber-100">
-        <p className="max-w-3xl mx-auto px-4 py-4 text-center text-sm text-amber-950">
+      <section className="bg-holded-blue">
+        <p className="max-w-3xl mx-auto px-4 py-4 text-center text-sm text-white">
           <strong>Próximamente.</strong> La contratación pública de DEPRO Club está cerrada por ahora.
           El panel, el motor y el alta desde admin se conservan para acabarlo más adelante.
         </p>
@@ -90,6 +90,7 @@ export default function ParaClubsPage() {
         ]}
       />
       <FootballStorySection
+        image="/site/club.webp"
         dark={false}
         label="Academias"
         title="Metodología unificada, identidad propia"

@@ -6,7 +6,7 @@ import { HoldedFeatureSection } from "../../components/public/holded/HoldedMocku
 import {
   PageBenefitsGrid, PageStepsSection, PageMiniFaq,
 } from "../../components/public/holded/PageSections";
-import { FootballStorySection } from "../../components/public/holded/HoldedHomeSections";
+import { FootballStorySection } from "../../components/public/holded/StorySection";
 import { PlayerPlanMockup } from "../../components/public/LandingMockups";
 
 export default function ParaJugadoresPage() {

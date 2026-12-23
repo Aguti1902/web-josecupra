@@ -9,7 +9,7 @@ import { HoldedFeatureSection } from "../../components/public/holded/HoldedMocku
 import {
   PageBenefitsGrid, PageStepsSection, PageCompareSection, PageMiniFaq,
 } from "../../components/public/holded/PageSections";
-import { FootballStorySection } from "../../components/public/holded/HoldedHomeSections";
+import { FootballStorySection } from "../../components/public/holded/StorySection";
 import {
   SessionsMockup, LoadMockup, TestsMockup, ClubOverviewMockup,
   PlayerPlanMockup, DashboardMockup,
@@ -50,17 +50,17 @@ function FeatureCard({ slug, f }) {
   return (
     <Link
       to={`/funcionalidades/${slug}`}
-      className="rounded-2xl border border-gray-200 p-6 hover:border-holded-blue hover:shadow-lg transition-all group bg-gray-50"
+      className="rounded-2xl border border-white/15 p-6 hover:border-holded-blue hover:shadow-lg transition-all group bg-white/5"
     >
       {f.badge && (
-        <span className={`text-[9px] font-black px-1.5 py-0.5 rounded mb-2 inline-block ${f.badge === "NUEVO" ? "bg-blue-100 text-blue-700" : "bg-amber-100 text-amber-700"}`}>
+        <span className={`text-[9px] font-black px-1.5 py-0.5 rounded mb-2 inline-block ${f.badge === "NUEVO" ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-700"}`}>
           {f.badge}
         </span>
       )}
       <p className="text-xs font-bold text-holded-blue uppercase mb-2">{f.label}</p>
-      <h3 className="font-black text-gray-900 mb-2 group-hover:text-holded-blue transition-colors leading-snug">{f.title}</h3>
-      <p className="text-sm text-gray-500 mb-4 line-clamp-2">{f.desc}</p>
-      <span className="text-sm font-bold text-gray-400 group-hover:text-holded-blue inline-flex items-center gap-1">
+      <h3 className="font-black text-white mb-2 group-hover:text-holded-blue transition-colors leading-snug">{f.title}</h3>
+      <p className="text-sm text-holded-muted mb-4 line-clamp-2">{f.desc}</p>
+      <span className="text-sm font-bold text-white/55 group-hover:text-holded-blue inline-flex items-center gap-1">
         Explorar <ArrowRight size={14} />
       </span>
     </Link>
@@ -166,12 +166,12 @@ export default function FeaturesPage({ slug }) {
           </div>
         }
       />
-      <section className="py-20 bg-white border-t border-gray-100">
+      <section className="py-20 bg-holded-dark border-t border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="text-center max-w-2xl mx-auto mb-10">
             <p className="text-xs font-bold uppercase tracking-widest text-holded-blue mb-3">Productos</p>
-            <h2 className="text-3xl font-black text-gray-900 mb-4">Módulos principales</h2>
-            <p className="text-gray-500">Planificación, carga, tests, plantilla y productos DEPRO Coach y Club.</p>
+            <h2 className="text-3xl font-black text-white mb-4">Módulos principales</h2>
+            <p className="text-holded-muted">Planificación, carga, tests, plantilla y productos DEPRO Coach y Club.</p>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 mb-16">
             {PRODUCT_SLUGS.map((key) => (
@@ -180,8 +180,8 @@ export default function FeaturesPage({ slug }) {
           </div>
           <div className="text-center max-w-2xl mx-auto mb-10">
             <p className="text-xs font-bold uppercase tracking-widest text-holded-blue mb-3">Otras funcionalidades</p>
-            <h2 className="text-3xl font-black text-gray-900 mb-4">Complementos y extras</h2>
-            <p className="text-gray-500">IA, ranking, biblioteca, white-label, export PDF y modo offline.</p>
+            <h2 className="text-3xl font-black text-white mb-4">Complementos y extras</h2>
+            <p className="text-holded-muted">IA, ranking, biblioteca, white-label, export PDF y modo offline.</p>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {OTHER_SLUGS.map((key) => (

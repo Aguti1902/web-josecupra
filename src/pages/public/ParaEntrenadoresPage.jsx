@@ -7,7 +7,7 @@ import {
   PageBenefitsGrid, PageStepsSection, PageCompareSection,
   PageMiniFaq,
 } from "../../components/public/holded/PageSections";
-import { FootballStorySection } from "../../components/public/holded/HoldedHomeSections";
+import { FootballStorySection } from "../../components/public/holded/StorySection";
 import { SessionsMockup, LoadMockup } from "../../components/public/LandingMockups";
 
 export default function ParaEntrenadoresPage() {
@@ -81,6 +81,7 @@ export default function ParaEntrenadoresPage() {
         ]}
       />
       <FootballStorySection
+        image="/site/coach.webp"
         dark={false}
         label="Resultados"
         title="Más tiempo en el césped, menos en Excel"

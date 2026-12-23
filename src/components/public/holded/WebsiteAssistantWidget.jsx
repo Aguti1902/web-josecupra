@@ -109,7 +109,7 @@ export default function WebsiteAssistantWidget() {
                 <button
                   key={q}
                   onClick={() => send(q)}
-                  className="text-[11px] font-semibold px-2.5 py-1.5 rounded-full bg-blue-50 text-holded-blue hover:bg-blue-100 transition-colors"
+                  className="text-[11px] font-semibold px-2.5 py-1.5 rounded-full bg-red-50 text-holded-blue hover:bg-red-100 transition-colors"
                 >
                   {q}
                 </button>
@@ -142,8 +142,8 @@ export default function WebsiteAssistantWidget() {
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-label="Asistente DEPRO"
-        className={`fixed bottom-20 sm:bottom-6 right-4 sm:right-6 z-[140] flex items-center gap-2 pl-3 sm:pl-4 pr-4 sm:pr-5 py-3.5 rounded-2xl font-bold text-sm text-white shadow-[0_8px_30px_rgba(37,99,235,0.45)] transition-all duration-300 hover:scale-105 ${
-          open ? "bg-holded-dark border border-white/15" : "bg-gradient-to-r from-holded-blue to-indigo-600"
+        className={`fixed bottom-5 sm:bottom-6 right-4 sm:right-6 z-[140] flex items-center gap-2 pl-3 sm:pl-4 pr-4 sm:pr-5 py-3.5 rounded-md font-bold text-sm text-white shadow-2xl transition-all duration-300 hover:scale-105 ${
+          open ? "bg-holded-dark border border-white/15" : "bg-holded-card border border-white/20 hover:border-holded-blue"
         }`}
       >
         {open ? <X size={20} /> : <Sparkles size={20} />}

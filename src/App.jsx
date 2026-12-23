@@ -219,12 +219,12 @@ function AppRoutes() {
       <Route path="/recursos" element={<PublicLayout><ResourcesPage /></PublicLayout>} />
       <Route
         path="/login"
-        element={<LoginRedirect />}
+        element={<div className="theme-red"><LoginRedirect /></div>}
       />
-      <Route path="/recuperar-contrasena" element={<ForgotPasswordPage />} />
-      <Route path="/restablecer-contrasena" element={<ResetPasswordPage />} />
-      <Route path="/comprar" element={<OnboardingPage />} />
-      <Route path="/pago-exitoso" element={<PaymentSuccessPage />} />
+      <Route path="/recuperar-contrasena" element={<div className="theme-red"><ForgotPasswordPage /></div>} />
+      <Route path="/restablecer-contrasena" element={<div className="theme-red"><ResetPasswordPage /></div>} />
+      <Route path="/comprar" element={<div className="theme-red"><OnboardingPage /></div>} />
+      <Route path="/pago-exitoso" element={<div className="theme-red"><PaymentSuccessPage /></div>} />
       <Route path="/us-clubs" element={<USClubPitchPage variant="partner" />} />
       <Route path="/clubs" element={<USClubPitchPage variant="client" />} />
       <Route path="/nexgent" element={<NexGentLauncherPage />} />

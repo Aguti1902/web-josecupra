@@ -35,12 +35,12 @@ export function HoldedHeroMockup() {
           <span className="text-xs font-mono text-gray-400 ml-2 flex-1 text-center">app.depro.es/dashboard/sesion</span>
         </div>
         <div className="flex min-h-[320px] sm:min-h-[400px] lg:min-h-[440px]">
-          <div className="hidden sm:flex w-16 lg:w-[4.5rem] bg-[#0a0e17] py-6 flex-col items-center gap-5 shrink-0">
+          <div className="hidden sm:flex w-16 lg:w-[4.5rem] bg-[#0A0A0B] py-6 flex-col items-center gap-5 shrink-0">
             {SIDEBAR_NAV.map(({ icon: Icon, active }, i) => (
               <div
                 key={i}
                 className={`w-10 h-10 rounded-xl flex items-center justify-center transition-colors ${
-                  active ? "bg-holded-blue text-white shadow-lg shadow-blue-500/30" : "bg-white/8 text-white/45 hover:text-white/70"
+                  active ? "bg-holded-blue text-white shadow-lg shadow-red-500/30" : "bg-white/10 text-white/45 hover:text-white/70"
                 }`}
               >
                 <Icon size={18} strokeWidth={active ? 2.25 : 1.75} />
@@ -55,7 +55,7 @@ export function HoldedHeroMockup() {
                   <h3 className="text-2xl lg:text-[1.65rem] font-black text-gray-900 mt-1 leading-tight">Cadete A · Pretemporada</h3>
                   <p className="text-sm text-gray-500 mt-1.5">Viernes · Protocolo B · Fuerza-Velocidad</p>
                 </div>
-                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-depro-blue to-indigo-600 flex items-center justify-center text-white font-black text-xl shrink-0 shadow-lg">
+                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-depro-blue to-red-600 flex items-center justify-center text-white font-black text-xl shrink-0 shadow-lg">
                   D
                 </div>
               </div>
@@ -140,9 +140,9 @@ export function ExitIntentMiniMockup() {
         </div>
         <div className="flex items-end gap-1 h-14 mb-3">
           {bars.map((h, i) => (
-            <div key={i} className="flex-1 rounded-t bg-blue-100 overflow-hidden flex items-end h-full">
+            <div key={i} className="flex-1 rounded-t bg-red-100 overflow-hidden flex items-end h-full">
               <div
-                className="w-full bg-gradient-to-t from-holded-blue to-blue-400 rounded-t mockup-bar-wave"
+                className="w-full bg-gradient-to-t from-holded-blue to-red-400 rounded-t mockup-bar-wave"
                 style={{ height: `${h}%`, animationDelay: `${i * 0.12}s` }}
               />
             </div>
@@ -206,10 +206,10 @@ export function HoldedStatsMockup() {
 /** Mockup equipos conectados + widget carga animado */
 export function HoldedIntegrationsMockup() {
   const teams = [
-    { name: "FC Demo", icon: Shield, color: "from-blue-500 to-blue-600" },
+    { name: "FC Demo", icon: Shield, color: "from-red-500 to-red-600" },
     { name: "Academia", icon: Trophy, color: "from-amber-500 to-orange-500" },
     { name: "Base", icon: Target, color: "from-emerald-500 to-teal-500" },
-    { name: "Juvenil", icon: Users, color: "from-violet-500 to-purple-600" },
+    { name: "Juvenil", icon: Users, color: "from-red-500 to-red-600" },
     { name: "Pro", icon: Zap, color: "from-rose-500 to-red-500" },
     { name: "+50", icon: LayoutDashboard, color: "from-gray-500 to-gray-600" },
   ];
@@ -318,7 +318,7 @@ export function GoogleIcon({ size = 18 }) {
 export function HoldedCheckItem({ children, light = false }) {
   return (
     <li className={`flex items-start gap-3 text-sm leading-relaxed ${light ? "text-gray-600" : "text-holded-muted"}`}>
-      <span className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${light ? "bg-blue-50" : "bg-holded-blue/20"}`}>
+      <span className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${light ? "bg-red-50" : "bg-holded-blue/20"}`}>
         <Check size={12} className="text-holded-blue" strokeWidth={3} />
       </span>
       {children}
@@ -327,21 +327,19 @@ export function HoldedCheckItem({ children, light = false }) {
 }
 
 export function HoldedFeatureSection({ label, title, desc, bullets, mockup, reverse = false, dark = true, ctaLink = "/funcionalidades", ctaText = "Explorar funcionalidad", compact = false, ctaDisabled = false }) {
-  const bg = dark ? "bg-holded-dark" : "bg-white";
-  const titleColor = dark ? "text-white" : "text-gray-900";
-  const descColor = dark ? "text-holded-muted" : "text-gray-500";
-  const labelColor = dark ? "text-holded-blue-light" : "text-holded-blue";
-  const btnClass = dark
-    ? "inline-flex items-center gap-2 bg-white text-gray-900 font-bold px-6 py-3 rounded-full text-sm hover:bg-gray-100 transition-colors"
-    : "inline-flex items-center gap-2 bg-gray-900 text-white font-bold px-6 py-3 rounded-full text-sm hover:bg-gray-800 transition-colors";
+  const bg = dark ? "bg-holded-dark" : "bg-holded-dark-2";
+  const titleColor = "text-white";
+  const descColor = "text-holded-muted";
+  const labelColor = "text-holded-blue-light";
+  const btnClass = "dp-btn";
   const py = compact ? "py-16 md:py-20" : "py-20 md:py-28";
 
   return (
-    <section className={`${py} ${bg} relative overflow-hidden ${dark ? "border-t border-white/5" : "border-t border-gray-100"}`}>
+    <section className={`${py} ${bg} relative overflow-hidden ${dark ? "border-t border-white/5" : "border-t border-white/5"}`}>
       {dark && (
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-holded-blue/10 rounded-full blur-[100px]" />
-          <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-emerald-500/5 rounded-full blur-[80px]" />
+          <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-red-500/5 rounded-full blur-[80px]" />
         </div>
       )}
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -351,12 +349,12 @@ export function HoldedFeatureSection({ label, title, desc, bullets, mockup, reve
               <div>{mockup}</div>
               <div>
                 <p className={`text-xs font-bold uppercase tracking-widest mb-4 ${labelColor}`}>{label}</p>
-                <h2 className={`text-3xl md:text-[2.5rem] font-black tracking-tight mb-5 leading-tight ${titleColor}`}>{title}</h2>
+                <h2 className={`text-3xl md:text-5xl font-black tracking-tight mb-5 leading-tight ${titleColor}`}>{title}</h2>
                 <p className={`leading-relaxed mb-6 ${descColor}`}>{desc}</p>
-                <ul className="space-y-4 mb-8">{bullets.map((b) => <HoldedCheckItem key={b} light={!dark}>{b}</HoldedCheckItem>)}</ul>
+                <ul className="space-y-4 mb-8">{bullets.map((b) => <HoldedCheckItem key={b} >{b}</HoldedCheckItem>)}</ul>
                 {ctaDisabled
-                  ? <span className={`${btnClass} opacity-70 cursor-not-allowed`}>{ctaText}</span>
-                  : <Link to={ctaLink} className={btnClass}>{ctaText} →</Link>}
+                  ? <span className={`${btnClass} off`}>{ctaText}</span>
+                  : <Link to={ctaLink} className={btnClass}>{ctaText}</Link>}
               </div>
             </>
           ) : (
@@ -364,12 +362,12 @@ export function HoldedFeatureSection({ label, title, desc, bullets, mockup, reve
               <div className="lg:order-2">{mockup}</div>
               <div className="lg:order-1">
                 <p className={`text-xs font-bold uppercase tracking-widest mb-4 ${labelColor}`}>{label}</p>
-                <h2 className={`text-3xl md:text-[2.5rem] font-black tracking-tight mb-5 leading-tight ${titleColor}`}>{title}</h2>
+                <h2 className={`text-3xl md:text-5xl font-black tracking-tight mb-5 leading-tight ${titleColor}`}>{title}</h2>
                 <p className={`leading-relaxed mb-6 ${descColor}`}>{desc}</p>
-                <ul className="space-y-4 mb-8">{bullets.map((b) => <HoldedCheckItem key={b} light={!dark}>{b}</HoldedCheckItem>)}</ul>
+                <ul className="space-y-4 mb-8">{bullets.map((b) => <HoldedCheckItem key={b} >{b}</HoldedCheckItem>)}</ul>
                 {ctaDisabled
-                  ? <span className={`${btnClass} opacity-70 cursor-not-allowed`}>{ctaText}</span>
-                  : <Link to={ctaLink} className={btnClass}>{ctaText} →</Link>}
+                  ? <span className={`${btnClass} off`}>{ctaText}</span>
+                  : <Link to={ctaLink} className={btnClass}>{ctaText}</Link>}
               </div>
             </>
           )}
